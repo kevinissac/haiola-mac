@@ -1,0 +1,14 @@
+# .NET build output
+bin/
+obj/
+publish/
+
+# Swift Package Manager build output
+.build/
+.swiftpm/
+
+# Assembled app bundle (regenerate with ./build-app.sh)
+dist/
+
+# macOS
+.DS_Store

@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <AssemblyName>haiola-convert</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\HaiolaEngine\HaiolaEngine.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Data files the engine locates at runtime via SFConverter.FindAuxFile (next to the binary).
+         Link flattens these into the output root instead of an output/Data subfolder. -->
+    <None Include="Data\BibleBookInfo.xml" Link="BibleBookInfo.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data\SFMInfo.xml" Link="SFMInfo.xml" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data\usfx.xsd" Link="usfx.xsd" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data\haiola.css" Link="haiola.css" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data\bookorder.txt" Link="bookorder.txt" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="Data\langnames.xml" Link="langnames.xml" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

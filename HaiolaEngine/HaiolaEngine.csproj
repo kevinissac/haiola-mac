@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <RootNamespace>WordSend</RootNamespace>
+    <AssemblyName>HaiolaEngine</AssemblyName>
+    <InvariantGlobalization>false</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Ported subset of ../../BibleFileLib, trimmed to USFM/USFX -> SQL/HTML/verse-per-line-text,
+         with the handful of WinForms-only calls (MessageBox, Application.DoEvents,
+         Application.ExecutablePath) replaced by console/Logit equivalents. See mac/HaiolaEngine/Engine
+         for the edited copies; the original BibleFileLib/*.cs files are untouched. -->
+    <Compile Include="Engine\SFConverter.cs" />
+    <Compile Include="Engine\BibleFileLib.cs" />
+    <Compile Include="Engine\BibleBookInfo.cs" />
+    <Compile Include="Engine\ChapterInfo.cs" />
+    <Compile Include="Engine\bookmatch.cs" />
+    <Compile Include="Engine\global.cs" />
+    <Compile Include="Engine\haiola_options.cs" />
+    <Compile Include="Engine\xmlini.cs" />
+    <Compile Include="Engine\FileHelper.cs" />
+    <Compile Include="Engine\Logit.cs" />
+    <Compile Include="Engine\Utils.cs" />
+    <Compile Include="Engine\XmlTextReader.cs" />
+    <Compile Include="Engine\ExtractSearchText.cs" />
+    <Compile Include="Engine\Usfx2HtmlConverter.cs" />
+    <Compile Include="Engine\ethnologue.cs" />
+    <Compile Include="Engine\Usx2Usfx.cs" />
+    <!-- browserBible module (simple per-chapter HTML + JSON search index + concordance/lemma SQL) -->
+    <Compile Include="Engine\usfx2BrowserBible.cs" />
+    <Compile Include="Engine\CreateIndex.cs" />
+    <Compile Include="Engine\base32string.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="SharpZipLib" Version="1.4.2" />
+  </ItemGroup>
+
+</Project>
