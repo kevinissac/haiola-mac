@@ -1,5 +1,7 @@
 # Haiola Mac
 
+> This is a modified, macOS-only port of [Haiola](https://haiola.org), adapted for use by **Testament Bible**. It is not affiliated with or endorsed by the original Haiola project or its authors.
+
 A native macOS app and CLI for converting USFM, USFX, or USX Bible text into:
 
 - **SQL** — `_vpl.sql` (verse text), `_lemma.sql` (Strong's numbers), `_conc.sql` (word concordance), `_isvl.sql` (per-verse HTML for the browserBible module)
@@ -81,3 +83,11 @@ Re-running into the same `--output` folder clears each stage's previous contents
 
 - **browserBible styling** — the original `latin.css`/`fallback.css` stylesheet and per-project cover image generation (`shrinkcover`) aren't in the source repo this was ported from, so browserBible output is structurally complete (HTML, SQL, JSON search index) but unstyled.
 - USX input support round-trips through normalized USFM (matching how the original app does it) rather than converting directly.
+
+## License and attribution
+
+[Haiola](https://haiola.org) is free and open source software developed by Dave van Grootheest, John Duerkson, John Thomson, Nathan Miles, and Michael Paul Johnson, incorporating code from the earlier Onyx, WordSend, and Prophero projects. It is copyright SIL, EBT, DBS, eBible.org, and Michael Paul Johnson, and distributed under the **GNU Lesser General Public License v3 (or later)** — see [`LICENSE`](LICENSE).
+
+This repository is a derivative work: most of `HaiolaEngine/Engine/*.cs` is a direct port of Haiola's `BibleFileLib` source, with Windows-specific (WinForms) calls replaced by cross-platform equivalents so it runs on macOS, plus a couple of bug fixes found in the process. As a derivative of LGPLv3 code, this project is likewise distributed under the LGPLv3 (or later) — see [`LICENSE`](LICENSE).
+
+As with the original: this software comes with no warranty, and it's on you to comply with applicable copyright law and to take due care in how you handle Scripture text with it.
