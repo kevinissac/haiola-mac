@@ -2,7 +2,7 @@
 
 > This is a modified, macOS-only port of [Haiola](https://haiola.org), adapted for use by **Testament Bible**. It is not affiliated with or endorsed by the original Haiola project or its authors.
 
-A native macOS app and CLI for converting USFM, USFX, or USX Bible text into:
+A native macOS app and CLI for converting USFM/SFM, USFX, or USX Bible text into:
 
 - **SQL** — `_vpl.sql` (verse text), `_lemma.sql` (Strong's numbers), `_conc.sql` (word concordance), `_isvl.sql` (per-verse HTML for the browserBible module)
 - **HTML** — one page per chapter, browsable directly
@@ -70,7 +70,7 @@ swift build -c release
 ```
 haiola-convert --input <dir> --output <dir> --language-id <code> [--translation-id <code>] [--book-order <file>]
 
-  --input          Folder containing USFM (*.usfm) files, USX (*.usx) files, or a folder containing usfx.xml
+  --input          Folder containing USFM/SFM (*.usfm or *.sfm) files, USX (*.usx) files, or a folder containing usfx.xml
   --output         Folder to write sql/, html/, vpl/, readaloud/, and browserBible/ output into
   --language-id    3+ letter language code (required)
   --translation-id Translation id (defaults to --language-id, must be 3+ characters)

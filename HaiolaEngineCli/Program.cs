@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
@@ -235,7 +236,8 @@ namespace HaiolaEngineCli
 
             Logit.WriteLine("Converting USFM to USFX from " + usfmDir);
             SFConverter.scripture.assumeAllNested = options.relaxUsfmNesting;
-            SFConverter.ProcessFilespec(Path.Combine(usfmDir, "*.usfm"), Encoding.UTF8);
+            foreach (string usfmFile in EnumerateUsfmFiles(usfmDir))
+                SFConverter.scripture.ReadUSFM(usfmFile, Encoding.UTF8);
 
             string usfxDir = Path.Combine(output, "usfx");
             ResetDirectory(usfxDir);
@@ -273,6 +275,15 @@ namespace HaiolaEngineCli
 
             if (forceReadRefTags || !SFConverter.scripture.hasRefTags)
             {
+                // ReadRefTags scans footnote/cross-reference text for embedded book-name references
+                // (e.g. "See Gen 1:1") via bkInfo.bookMatchList, which is only ever populated by
+                // WriteDefaultBookNames - never called otherwise in this CLI's pipeline, unlike
+                // Haiola's own ConvertUsfmToUsfx/ImportUsx. Without it, bookMatchList stays null and
+                // ReadRefTags throws (silently falling back to un-hotlinked cross-references) on any
+                // project whose footnotes/xrefs contain parseable text.
+                SFConverter.scripture.bkInfo.ReadUsfxVernacularNames(usfxPath);
+                SFConverter.scripture.bkInfo.WriteDefaultBookNames(Path.Combine(Path.GetDirectoryName(usfxPath), "BookNames.xml"));
+
                 options.makeHotLinks = true;
                 SFConverter.scripture.ReadRefTags(usfxPath);
             }
@@ -343,20 +354,40 @@ namespace HaiolaEngineCli
         }
 
         /// <summary>
-        /// USFM input is expected as a flat folder of .usfm files (matching how Haiola's own
-        /// USFM-&gt;USFX conversion reads a directory), so we look for the first folder under
-        /// the input root (including the root itself) that directly contains .usfm files.
+        /// USFM/SFM input is expected as a flat folder of .usfm or .sfm files (Paratext and other
+        /// tools commonly export with a .sfm extension - the original Haiola engine's own
+        /// SFConverter.ProcessFilespec even defaults its wildcard to "*.sfm"), so we look for the
+        /// first folder under the input root (including the root itself) that directly contains
+        /// files with either extension.
         /// </summary>
         static string FindUsfmDirectory(string input)
         {
-            if (Directory.EnumerateFiles(input, "*.usfm", SearchOption.TopDirectoryOnly).Any())
+            if (DirectoryHasUsfmFiles(input))
                 return input;
             foreach (string dir in Directory.EnumerateDirectories(input, "*", SearchOption.AllDirectories))
             {
-                if (Directory.EnumerateFiles(dir, "*.usfm", SearchOption.TopDirectoryOnly).Any())
+                if (DirectoryHasUsfmFiles(dir))
                     return dir;
             }
             return null;
+        }
+
+        static readonly string[] UsfmExtensions = { ".usfm", ".sfm" };
+
+        static bool DirectoryHasUsfmFiles(string dir)
+        {
+            return EnumerateUsfmFiles(dir).Any();
+        }
+
+        /// <summary>
+        /// Enumerates .usfm/.sfm files in a directory, matching extensions case-insensitively so
+        /// uppercase-extension exports (.SFM, common from Windows/Paratext) are picked up even on
+        /// case-sensitive volumes.
+        /// </summary>
+        static IEnumerable<string> EnumerateUsfmFiles(string dir)
+        {
+            return Directory.EnumerateFiles(dir, "*", SearchOption.TopDirectoryOnly)
+                .Where(f => UsfmExtensions.Contains(Path.GetExtension(f), StringComparer.OrdinalIgnoreCase));
         }
 
         /// <summary>
@@ -543,7 +574,7 @@ namespace HaiolaEngineCli
         {
             Console.Error.WriteLine(@"haiola-convert --input <dir> --output <dir> --language-id <code> [--translation-id <code>] [--book-order <file>]
 
-  --input          Folder containing USFM (*.usfm) files, USX (*.usx) files, or a folder containing usfx.xml
+  --input          Folder containing USFM/SFM (*.usfm or *.sfm) files, USX (*.usx) files, or a folder containing usfx.xml
   --output         Folder to write sql/, html/, vpl/, readaloud/, and browserBible/ output into
   --language-id    3+ letter language code (required)
   --translation-id Translation id (defaults to --language-id, must be 3+ characters)
