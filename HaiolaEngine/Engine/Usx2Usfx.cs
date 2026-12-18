@@ -54,6 +54,24 @@ namespace WordSend
         // Styles that belong to the book header or introduction, ahead of chapter 1.
         static readonly Regex frontMatterStyle = new Regex(@"^(ide|sts|rem|h\d?|toca?\d?|mt\d?|mte\d?|cl|i[a-z]*\d?)$");
 
+        static readonly Regex brokenUrl = new Regex(@"\b(https?):<optbreak\s*/>");
+
+        /// <summary>
+        /// "//" means an optional line break in USFM, so a web address that was not escaped
+        /// arrives in USX as "https:&lt;optbreak/&gt;www...". Put the slashes back.
+        /// </summary>
+        /// <param name="text">already repaired text of the file, or null if nothing was repaired yet</param>
+        /// <param name="usxFileName">Name of the USX file</param>
+        /// <returns>the repaired USX text, or null if the file needs no repair</returns>
+        static string RepairBrokenUrls(string text, string usxFileName)
+        {
+            string source = text ?? File.ReadAllText(usxFileName);
+            if (!brokenUrl.IsMatch(source))
+                return text;
+            Logit.WriteLine("Repaired a web address split by a line break in " + Path.GetFileName(usxFileName));
+            return brokenUrl.Replace(source, "$1://");
+        }
+
         /// <summary>
         /// Some published USX bundles have the end tag of chapter 1 but not its start tag, which
         /// leaves chapter 1 numbered as 0. If so, return the file's text with the start tag added
@@ -108,9 +126,10 @@ namespace WordSend
             bool inNote = false;
             try
             {
-                string repaired = AddMissingFirstChapter(UsxFileName);
+                string repaired = RepairBrokenUrls(AddMissingFirstChapter(UsxFileName), UsxFileName);
                 usx = repaired == null ? new XmlTextReader(UsxFileName) : new XmlTextReader(new StringReader(repaired));
-                usx.WhitespaceHandling = WhitespaceHandling.Significant;
+                // All, because Significant drops the space in "</char> <char>", running words together.
+                usx.WhitespaceHandling = WhitespaceHandling.All;
                 while (usx.Read())
                 {
                     if (usx.NodeType == XmlNodeType.Element)
@@ -354,7 +373,8 @@ namespace WordSend
                         }
                     }
                     else if ((usx.NodeType == XmlNodeType.SignificantWhitespace) ||
-                        (usx.NodeType == XmlNodeType.Whitespace) ||
+                        // Whitespace with a line break is only the file's indentation.
+                        (usx.NodeType == XmlNodeType.Whitespace && usx.Value.IndexOfAny(new[] { '\r', '\n' }) < 0) ||
                         (usx.NodeType == XmlNodeType.Text))
                     {
                         scrp.xw.WriteString(usx.Value);

@@ -1127,6 +1127,7 @@
 	</xs:complexType>
 	<xs:complexType mixed="true" name="noteContents">
 		<xs:choice maxOccurs="unbounded">
+			<xs:element maxOccurs="unbounded" minOccurs="0" name="jmp" type="noteContents"/>
 			<xs:element maxOccurs="unbounded" minOccurs="0" name="ref" type="refType"/>
 			<xs:element maxOccurs="unbounded" minOccurs="0" name="nd" type="noteContents"/>
 			<xs:element maxOccurs="unbounded" minOccurs="0" name="c" type="noteContents"/>
