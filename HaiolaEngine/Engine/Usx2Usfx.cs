@@ -1,5 +1,6 @@
 ﻿using System;
 using System.IO;
+using System.Text.RegularExpressions;
 using System.Xml;
 
 namespace WordSend
@@ -50,6 +51,37 @@ namespace WordSend
 
         string reftgt;
 
+        // Styles that belong to the book header or introduction, ahead of chapter 1.
+        static readonly Regex frontMatterStyle = new Regex(@"^(ide|sts|rem|h\d?|toca?\d?|mt\d?|mte\d?|cl|i[a-z]*\d?)$");
+
+        /// <summary>
+        /// Some published USX bundles have the end tag of chapter 1 but not its start tag, which
+        /// leaves chapter 1 numbered as 0. If so, return the file's text with the start tag added
+        /// ahead of the first paragraph or table of the chapter. The file itself is not changed.
+        /// </summary>
+        /// <param name="usxFileName">Name of one USX file</param>
+        /// <returns>the repaired USX text, or null if the file needs no repair</returns>
+        static string AddMissingFirstChapter(string usxFileName)
+        {
+            string text = File.ReadAllText(usxFileName);
+            Match end = Regex.Match(text, "<chapter\\s+eid=\"([A-Z0-9]{3}) 1\"");
+            if (!end.Success || Regex.IsMatch(text, "<chapter\\s[^>]*number=\"1\""))
+                return null;
+            foreach (Match m in Regex.Matches(text, "<(?:para\\s+style=\"([^\"]+)\"|table\\b)"))
+            {
+                if (m.Groups[1].Success && frontMatterStyle.IsMatch(m.Groups[1].Value))
+                    continue;
+                // A verse ahead of this point means the layout is not the one we know how to repair.
+                if (m.Index > end.Index || text.Substring(0, m.Index).Contains("<verse "))
+                    break;
+                string code = end.Groups[1].Value;
+                Logit.WriteLine("Added the missing chapter 1 start tag in " + code);
+                return text.Insert(m.Index, "<chapter number=\"1\" style=\"c\" sid=\"" + code + " 1\" />");
+            }
+            Logit.WriteError("Chapter 1 start tag is missing and could not be added: " + usxFileName);
+            return null;
+        }
+
         /// <summary>
         /// Read a USX file, convert to USFX, and append to a USFX file.
         /// </summary>
@@ -76,7 +108,8 @@ namespace WordSend
             bool inNote = false;
             try
             {
-                usx = new XmlTextReader(UsxFileName);
+                string repaired = AddMissingFirstChapter(UsxFileName);
+                usx = repaired == null ? new XmlTextReader(UsxFileName) : new XmlTextReader(new StringReader(repaired));
                 usx.WhitespaceHandling = WhitespaceHandling.Significant;
                 while (usx.Read())
                 {
